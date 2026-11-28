@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>☕ cocoa+ Studio (Web)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      background-color: rgb(16, 28, 48);
+      color: white;
+      overflow: hidden;
+    }
+
+    /* 左右のレイアウト（SwiftUIの HStack 相当） */
+    .container {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 📝【左側】コードを書くエリア */
+    .editor-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      background-color: rgb(16, 28, 48);
+    }
+
+    /* 📺【右側】プレビューエリア */
+    .preview-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      background-color: rgb(22, 36, 60);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    .preview-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: center;
+    }
+
+    /* ファイル操作ボタン（新規・保存・開く） */
+    .file-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .file-btn {
+      background-color: rgba(162, 132, 94, 0.25);
+      color: #f3e5d8;
+      border: 1px solid #a2845e;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .file-btn:hover {
+      background-color: rgba(162, 132, 94, 0.5);
+    }
+
+    /* コードエディタ（SwiftUIの TextEditor 相当） */
+    textarea {
+      flex: 1;
+      width: 100%;
+      background-color: transparent;
+      color: white;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      line-height: 1.5;
+      padding: 12px;
+      border: 1px solid #a2845e; /* SwiftUIの Color.brown 相当 */
+      border-radius: 4px;
+      resize: none;
+      outline: none;
+    }
+
+    /* 👇 サジェスト候補エリア */
+    .suggestions-bar {
+      display: flex;
+      gap: 8px;
+      min-height: 35px;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .suggest-btn {
+      padding: 5px 12px;
+      background-color: rgba(162, 132, 94, 0.85);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .suggest-btn:hover {
+      background-color: #b8986e;
+      transform: translateY(-1px);
+    }
+
+    /* ▶︎ 実行ボタン */
+    .run-btn {
+      align-self: center;
+      padding: 10px 22px;
+      background-color: #a2845e;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: 0.2s;
+    }
+
+    .run-btn:hover {
+      background-color: #b8986e;
+    }
+
+    .run-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 出力画面 */
+    .output-box {
+      flex: 1;
+      width: 100%;
+      padding: 16px;
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: #ffd60a; /* SwiftUIの .yellow 相当 */
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+
+    /* スマホや狭い画面では上下に並ぶようにレスポンシブ対応 */
+    @media (max-width: 700px) {
+      .container {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 📝【左側】コードを書くエリア -->
+    <div class="editor-pane">
+      <div class="header-row">
+        <div class="title">☕ cocoa+ Studio (Web)</div>
+        <div class="file-actions">
+          <input type="file" id="fileInput" accept=".cocoa,.txt" style="display: none;" onchange="openFile(event)">
+        </div>
+      </div>
+
+      <textarea id="codeEditor" spellcheck="false">say "Hello, cocoa+!"</textarea>
+
+      <!-- サジェスト候補をピョコッと表示 -->
+      <div id="suggestionsBar" class="suggestions-bar"></div>
+
+      <button class="run-btn" onclick="runCode()">▶︎ cocoa+ を実行する</button>
+    </div>
+
+    <!-- 📺【右側】プレビュー（実行結果）エリア -->
+    <div class="preview-pane">
+      <div class="preview-title">✨ Preview</div>
+      <div id="outputBox" class="output-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const keywords = ["say", "ask", "big", "result"];
+    const codeEditor = document.getElementById("codeEditor");
+    const suggestionsBar = document.getElementById("suggestionsBar");
+    const outputBox = document.getElementById("outputBox");
+
+    // 文字が打たれるたびにサジェストを更新
+    codeEditor.addEventListener("input", updateSuggestions);
+
+    // 🔍 サジェスト候補を探す関数（SwiftUIの getSuggestions そのまま！）
+    function updateSuggestions() {
+      const lines = codeEditor.value.split("\n");
+      const lastLine = lines[lines.length - 1] || "";
+      const trimmed = lastLine.trim();
+
+      suggestionsBar.innerHTML = "";
+      if (!trimmed) return;
+
+      const hits = keywords.filter(word => word.startsWith(trimmed) && word !== trimmed);
+
+      hits.forEach(word => {
+        const btn = document.createElement("button");
+        btn.className = "suggest-btn";
+        btn.textContent = word;
+        btn.onclick = () => applySuggestion(word);
+        suggestionsBar.appendChild(btn);
+      });
+    }
+
+    // ✨ 選んだサジェストをエディタに反映させる関数（SwiftUIの applySuggestion そのまま！）
+    function applySuggestion(word) {
+      const lines = codeEditor.value.split("\n");
+      if (lines.length > 0) {
+        lines[lines.length - 1] = word + " ";
+        codeEditor.value = lines.join("\n");
+        updateSuggestions();
+        codeEditor.focus();
+      }
+    }
+
+    // 🔤 cocoa+ の言葉をプレビュー用に翻訳する関数（SwiftUIの translate そのまま！）
+    function translate(text) {
+      let result = "";
+      const lines = text.split("\n");
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+
+        if (trimmed.startsWith("say ")) {
+          const dropped = trimmed.slice(4);
+          const cleaned = dropped.replaceAll('"', "");
+          result += cleaned + "\n";
+        }
+        else if (trimmed.startsWith("ask ")) {
+          const dropped = trimmed.slice(4);
+          const cleaned = dropped.replaceAll('"', "");
+          result += "?" + cleaned + "\n";
+        }
+        else if (trimmed.startsWith("big ")) {
+          const dropped = trimmed.slice(4);
+          const cleaned = dropped.replaceAll('"', "");
+          result += "【 " + cleaned + " 】\n";
+        }
+        else if (trimmed.startsWith("result ")) {
+          const dropped = trimmed.slice(7);
+          const cleaned = dropped.replaceAll('"', "");
+          result += "🏆 結果: " + cleaned + "\n";
+        }
+        else if (trimmed !== "") {
+          result += `ヒント💡〈${trimmed}は知らない単語かも？ sayやaskを使ってみてね〜！🧸〉\n`;
+        }
+      }
+      return result;
+    }
+
+    // ▶︎ 実行ボタンの処理
+    function runCode() {
+      outputBox.textContent = translate(codeEditor.value);
+    }
+    
+  </script>
+</body>
+</html>
