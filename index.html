@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>☕ cocoa+ Studio (Web)</title>
   <style>
-    * {
+   * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -18,6 +18,44 @@
       background-color: rgb(16, 28, 48);
       color: white;
       overflow: hidden;
+    }
+
+    :root {
+  --bg-navy: #142130;       /* 深いネイビー */
+  --card-navy: #1C2D42;     /* カード背景 */
+  --cocoa-brown: #6D4C41;   /* ココアブラウン */
+  --light-wood: #DFC29B;    /* 明るい木材 */
+  --wood-dark: #C69C6D;     /* 木材の影色 */
+  --text-main: #F5F5F7;     /* 優しい白文字 */
+  --text-sub: #B0BEC5;      /* サブ文字 */
+}
+
+/* モーダルの背景（画面全体） */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(20, 33, 48, 0.85);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+    .cocoa-card {
+      max-width: 650px;
+      margin: 0 auto;
+      background-color: var(--cocoa-brown);
+      border: 3px solid var(--light-wood); /* 明るい木材の枠も足してみたよ！ */
+      border-radius: 20px;
+      padding: 25px;
+    }
+
+    body.play-mode .editor-pane{
+      display: none;
     }
 
     /* 左右のレイアウト（SwiftUIの HStack 相当） */
@@ -184,6 +222,12 @@
       <div class="header-row">
         <div class="title">☕ cocoa+ Studio (Web)</div>
         <div class="file-actions">
+          <button class="file-btn" onclick="newFile()">📃 新規</button>
+          <button class="file-btn" onclick="saveFile()">💾 セーブ</button>
+          <button class="file-btn" onclick="document.getElementById('fileInput').click()">📂 開く</button>
+          <button class="file-btn" onclick="shareCode()">🎁🔗 cocoa gift</button>
+          <button class="file-btn" onclick="document.getElementById('sampleModal').style.display='flex'">📚 サンプル</button>
+
           <input type="file" id="fileInput" accept=".cocoa,.txt" style="display: none;" onchange="openFile(event)">
         </div>
       </div>
@@ -204,7 +248,19 @@
   </div>
 
   <script>
-    const keywords = ["say", "ask", "big", "result"];
+    const commands = {
+      math: {
+    run: (t) => {
+      try {
+        const safe = t.replace(/[^0-9+\-*/().\s]/g, "");
+        return `🧮 ${safe} = ${Function(`"use strict"; return (${safe})`)()}`;
+      } catch {
+        return `ヒント💡〈math "10 + 5" みたいに書いてみてね！🧸〉`;
+      }
+    }
+  },
+    };
+    const keywords = ["say", "ask", "big", "result", "math", ];
     const codeEditor = document.getElementById("codeEditor");
     const suggestionsBar = document.getElementById("suggestionsBar");
     const outputBox = document.getElementById("outputBox");
@@ -212,7 +268,7 @@
     // 文字が打たれるたびにサジェストを更新
     codeEditor.addEventListener("input", updateSuggestions);
 
-    // 🔍 サジェスト候補を探す関数（SwiftUIの getSuggestions そのまま！）
+    // 🔍 サジェスト候補を探す関数
     function updateSuggestions() {
       const lines = codeEditor.value.split("\n");
       const lastLine = lines[lines.length - 1] || "";
@@ -232,7 +288,7 @@
       });
     }
 
-    // ✨ 選んだサジェストをエディタに反映させる関数（SwiftUIの applySuggestion そのまま！）
+    // ✨ 選んだサジェストをエディタに反映させる関数
     function applySuggestion(word) {
       const lines = codeEditor.value.split("\n");
       if (lines.length > 0) {
@@ -243,7 +299,7 @@
       }
     }
 
-    // 🔤 cocoa+ の言葉をプレビュー用に翻訳する関数（SwiftUIの translate そのまま！）
+    // 🔤 cocoa+ の言葉をプレビュー用に翻訳する関数
     function translate(text) {
       let result = "";
       const lines = text.split("\n");
@@ -271,6 +327,13 @@
           const cleaned = dropped.replaceAll('"', "");
           result += "🏆 結果: " + cleaned + "\n";
         }
+        else if (trimmed.includes(" ") && commands[trimmed.split(" ")[0]]) {
+          const spaceIndex = trimmed.indexOf(" ");
+          const word = trimmed.slice(0, spaceIndex);
+          const dropped = trimmed.slice(spaceIndex + 1);
+          const cleaned = dropped.replaceAll('"', "");
+          result += commands[word].run(cleaned) + "\n";
+        }
         else if (trimmed !== "") {
           result += `ヒント💡〈${trimmed}は知らない単語かも？ sayやaskを使ってみてね〜！🧸〉\n`;
         }
@@ -282,7 +345,141 @@
     function runCode() {
       outputBox.textContent = translate(codeEditor.value);
     }
-    
+
+    // 📃 新規作成の処理
+    function newFile() {
+      if (confirm("今のコードを消して新しく作る？🍮🧸")) {
+        codeEditor.value = 'say "Hello, cocoa+!"';
+        outputBox.textContent = "";
+        updateSuggestions();
+      }
+    }
+
+    // 💾 セーブ（.cocoaファイルとしてダウンロード）の処理
+    function saveFile() {
+      const blob = new Blob([codeEditor.value], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my_program.cocoa";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 📂 開く（.cocoaや.txtを読み込む）の処理
+    function openFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        codeEditor.value = e.target.result;
+        outputBox.textContent = "";
+        updateSuggestions();
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    // エディタのコードから「cocoa gift 🎁🔗」用URLを作る
+// 🎁🔗 cocoa gift 共有URLを作る
+function createShareUrl(codeText) {
+  const encoded = btoa(encodeURIComponent(codeText));
+  const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encoded}`;
+  return shareUrl;
+}
+
+// ボタンを押したときにリンクをコピーして優しいメッセージを出す
+async function shareCode() {
+  const codeText = document.getElementById("codeEditor").value;
+  
+  if (!codeText.trim()) {
+    alert("まずはコードを書いてみてね！🧸");
+    return;
+  }
+
+  const shareUrl = createShareUrl(codeText);
+
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    alert("🎁🔗 cocoa gift のリンクを作ったよ！\nクリップボードにコピーしたから、家族や友人などに送って遊んでもらおう〜🧸✨");
+  } catch (err) {
+    prompt("🎁🔗 このリンクをコピーして友達に送ってね！", shareUrl);
+  }
+}
+
+// 🎮 プレイグラウンド切り替え
+let isPlayMode = false;
+
+function togglePlayMode() {
+  isPlayMode = !isPlayMode;
+  const btn = document.getElementById("playModeBtn");
+
+  if (isPlayMode) {
+    document.body.classList.add("play-mode");
+    if (btn) btn.textContent = "💻 コードを見る・✏️ 編集する";
+  } else {
+    document.body.classList.remove("play-mode");
+    if (btn) btn.textContent = "🎮 プレイグラウンドで遊ぶ";
+  }
+}
+
+// ページを開いたときに ?c=〇〇 がついていたら自動で読み込む
+window.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const sharedCode = params.get("c");
+
+  if (sharedCode) {
+    try {
+      const decodedCode = decodeURIComponent(atob(sharedCode));
+      document.getElementById("codeEditor").value = decodedCode;
+      togglePlayMode();
+    } catch (e) {
+      console.error("共有リンクの読み込みに失敗しちゃった", e);
+    }
+  }
+});
+
+
+<!-- 📚 サンプル選択モーダル -->
+<div id="sampleModal" class="modal-overlay" onclick="closeModalOnBg(event, 'sampleModal')">
+  <div class="cocoa-card">
+    <h2 style="margin-bottom: 12px; color: var(--light-wood);">📚 cocoa+ サンプル集</h2>
+    <p style="margin-bottom: 18px; color: var(--text-main);">ボタンを押すとコードが読み込まれてすぐ動くよ〜！🧸</p>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button class="file-btn" style="padding: 12px; font-size: 1rem; text-align: left;" onclick="loadSample('hello')">
+        ☕ はじめての cocoa+（あいさつ）
+      </button>
+    </div>
+    <div style="text-align: right; margin-top: 20px;">
+      <button class="run-btn" onclick="closeModal('sampleModal')">とじる</button>
+    </div>
+  </div>
+</div>
+
+const samples = {
+  hello: 'big "「cocoa+」の世界へようこそ！"\nsay "中高生の英語だけで書ける優しい言語だよ☕"'
+};
+
+function openModal(id) {
+  document.getElementById(id).style.display = "flex";
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+function closeModalOnBg(event, id) {
+  if (event.target.id === id) {
+    closeModal(id);
+  }
+}
+
+function loadSample(key) {
+  document.getElementById("codeEditor").value = samples[key];
+  closeModal("sampleModal");
+  runCode();
+}
   </script>
 </body>
 </html>
