@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>☕ cocoa+ Studio (Web)</title>
   <style>
-   * {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -21,35 +21,35 @@
     }
 
     :root {
-  --bg-navy: #142130;       /* 深いネイビー */
-  --card-navy: #1C2D42;     /* カード背景 */
-  --cocoa-brown: #6D4C41;   /* ココアブラウン */
-  --light-wood: #DFC29B;    /* 明るい木材 */
-  --wood-dark: #C69C6D;     /* 木材の影色 */
-  --text-main: #F5F5F7;     /* 優しい白文字 */
-  --text-sub: #B0BEC5;      /* サブ文字 */
-}
+      --bg-navy: #142130;       /* 深いネイビー */
+      --card-navy: #1C2D42;     /* カード背景 */
+      --cocoa-brown: #6D4C41;   /* ココアブラウン */
+      --light-wood: #DFC29B;    /* 明るい木材 */
+      --wood-dark: #C69C6D;     /* 木材の影色 */
+      --text-main: #F5F5F7;     /* 優しい白文字 */
+      --text-sub: #B0BEC5;      /* サブ文字 */
+    }
 
-/* モーダルの背景（画面全体） */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(20, 33, 48, 0.85);
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  padding: 20px;
-}
+    /* モーダルの背景（画面全体） */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(20, 33, 48, 0.85);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
 
     .cocoa-card {
       max-width: 650px;
       margin: 0 auto;
       background-color: var(--cocoa-brown);
-      border: 3px solid var(--light-wood); /* 明るい木材の枠も足してみたよ！ */
+      border: 3px solid var(--light-wood);
       border-radius: 20px;
       padding: 25px;
     }
@@ -58,7 +58,7 @@
       display: none;
     }
 
-    /* 左右のレイアウト（SwiftUIの HStack 相当） */
+    /* 左右のレイアウト */
     .container {
       display: flex;
       width: 100%;
@@ -105,7 +105,7 @@
       text-align: center;
     }
 
-    /* ファイル操作ボタン（新規・保存・開く） */
+    /* ファイル操作ボタン */
     .file-actions {
       display: flex;
       gap: 6px;
@@ -126,7 +126,7 @@
       background-color: rgba(162, 132, 94, 0.5);
     }
 
-    /* コードエディタ（SwiftUIの TextEditor 相当） */
+    /* コードエディタ */
     textarea {
       flex: 1;
       width: 100%;
@@ -136,13 +136,13 @@
       font-size: 1rem;
       line-height: 1.5;
       padding: 12px;
-      border: 1px solid #a2845e; /* SwiftUIの Color.brown 相当 */
+      border: 1px solid #a2845e;
       border-radius: 4px;
       resize: none;
       outline: none;
     }
 
-    /* 👇 サジェスト候補エリア */
+    /* 🔍 サジェスト候補エリア */
     .suggestions-bar {
       display: flex;
       gap: 8px;
@@ -201,12 +201,11 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 1.15rem;
       line-height: 1.6;
-      color: #ffd60a; /* SwiftUIの .yellow 相当 */
+      color: #ffd60a;
       white-space: pre-wrap;
       overflow-y: auto;
     }
 
-    /* スマホや狭い画面では上下に並ぶようにレスポンシブ対応 */
     @media (max-width: 700px) {
       .container {
         flex-direction: column;
@@ -226,7 +225,7 @@
           <button class="file-btn" onclick="saveFile()">💾 セーブ</button>
           <button class="file-btn" onclick="document.getElementById('fileInput').click()">📂 開く</button>
           <button class="file-btn" onclick="shareCode()">🎁🔗 cocoa gift</button>
-          <button class="file-btn" onclick="document.getElementById('sampleModal').style.display='flex'">📚 サンプル</button>
+          <button class="file-btn" onclick="openModal('sampleModal')">📚 サンプル</button>
 
           <input type="file" id="fileInput" accept=".cocoa,.txt" style="display: none;" onchange="openFile(event)">
         </div>
@@ -234,7 +233,7 @@
 
       <textarea id="codeEditor" spellcheck="false">say "Hello, cocoa+!"</textarea>
 
-      <!-- サジェスト候補をピョコッと表示 -->
+      <!-- サジェスト候補 -->
       <div id="suggestionsBar" class="suggestions-bar"></div>
 
       <button class="run-btn" onclick="runCode()">▶︎ cocoa+ を実行する</button>
@@ -247,28 +246,49 @@
     </div>
   </div>
 
+  <!-- 📚 サンプル選択モーダル（HTMLとして正しく配置） -->
+  <div id="sampleModal" class="modal-overlay" onclick="closeModalOnBg(event, 'sampleModal')">
+    <div class="cocoa-card">
+      <h2 style="margin-bottom: 12px; color: var(--light-wood);">📚 cocoa+ サンプル集</h2>
+      <p style="margin-bottom: 18px; color: var(--text-main);">ボタンを押すとコードが読み込まれてすぐ動くよ〜！🧸</p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="file-btn" style="padding: 12px; font-size: 1rem; text-align: left;" onclick="loadSample('hello')">
+          ☕ はじめての cocoa+（あいさつ）
+        </button>
+      </div>
+      <div style="text-align: right; margin-top: 20px;">
+        <button class="run-btn" onclick="closeModal('sampleModal')">とじる</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const commands = {
       math: {
-    run: (t) => {
-      try {
-        const safe = t.replace(/[^0-9+\-*/().\s]/g, "");
-        return `🧮 ${safe} = ${Function(`"use strict"; return (${safe})`)()}`;
-      } catch {
-        return `ヒント💡〈math "10 + 5" みたいに書いてみてね！🧸〉`;
-      }
-    }
-  },
+        run: (t) => {
+          try {
+            const safe = t.replace(/[^0-9+\-*/().\s]/g, "");
+            return `🧮 ${safe} = ${Function(`"use strict"; return (${safe})`)()}`;
+          } catch {
+            return `ヒント💡〈math "10 + 5" みたいに書いてみてね！🧸〉`;
+          }
+        }
+      },
     };
-    const keywords = ["say", "ask", "big", "result", "math", ];
+    
+    const keywords = ["say", "ask", "big", "result", "math"];
     const codeEditor = document.getElementById("codeEditor");
     const suggestionsBar = document.getElementById("suggestionsBar");
     const outputBox = document.getElementById("outputBox");
 
+    // サンプルデータ
+    const samples = {
+      hello: 'big "「cocoa+」の世界へようこそ！"\nsay "中高生の英語だけで書ける優しい言語だよ☕"'
+    };
+
     // 文字が打たれるたびにサジェストを更新
     codeEditor.addEventListener("input", updateSuggestions);
 
-    // 🔍 サジェスト候補を探す関数
     function updateSuggestions() {
       const lines = codeEditor.value.split("\n");
       const lastLine = lines[lines.length - 1] || "";
@@ -288,7 +308,6 @@
       });
     }
 
-    // ✨ 選んだサジェストをエディタに反映させる関数
     function applySuggestion(word) {
       const lines = codeEditor.value.split("\n");
       if (lines.length > 0) {
@@ -299,7 +318,6 @@
       }
     }
 
-    // 🔤 cocoa+ の言葉をプレビュー用に翻訳する関数
     function translate(text) {
       let result = "";
       const lines = text.split("\n");
@@ -341,12 +359,10 @@
       return result;
     }
 
-    // ▶︎ 実行ボタンの処理
     function runCode() {
       outputBox.textContent = translate(codeEditor.value);
     }
 
-    // 📃 新規作成の処理
     function newFile() {
       if (confirm("今のコードを消して新しく作る？🍮🧸")) {
         codeEditor.value = 'say "Hello, cocoa+!"';
@@ -355,7 +371,6 @@
       }
     }
 
-    // 💾 セーブ（.cocoaファイルとしてダウンロード）の処理
     function saveFile() {
       const blob = new Blob([codeEditor.value], { type: "text/plain" });
       const url = URL.createObjectURL(blob);
@@ -366,7 +381,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // 📂 開く（.cocoaや.txtを読み込む）の処理
     function openFile(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -381,105 +395,79 @@
       event.target.value = "";
     }
 
-    // エディタのコードから「cocoa gift 🎁🔗」用URLを作る
-// 🎁🔗 cocoa gift 共有URLを作る
-function createShareUrl(codeText) {
-  const encoded = btoa(encodeURIComponent(codeText));
-  const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encoded}`;
-  return shareUrl;
-}
-
-// ボタンを押したときにリンクをコピーして優しいメッセージを出す
-async function shareCode() {
-  const codeText = document.getElementById("codeEditor").value;
-  
-  if (!codeText.trim()) {
-    alert("まずはコードを書いてみてね！🧸");
-    return;
-  }
-
-  const shareUrl = createShareUrl(codeText);
-
-  try {
-    await navigator.clipboard.writeText(shareUrl);
-    alert("🎁🔗 cocoa gift のリンクを作ったよ！\nクリップボードにコピーしたから、家族や友人などに送って遊んでもらおう〜🧸✨");
-  } catch (err) {
-    prompt("🎁🔗 このリンクをコピーして友達に送ってね！", shareUrl);
-  }
-}
-
-// 🎮 プレイグラウンド切り替え
-let isPlayMode = false;
-
-function togglePlayMode() {
-  isPlayMode = !isPlayMode;
-  const btn = document.getElementById("playModeBtn");
-
-  if (isPlayMode) {
-    document.body.classList.add("play-mode");
-    if (btn) btn.textContent = "💻 コードを見る・✏️ 編集する";
-  } else {
-    document.body.classList.remove("play-mode");
-    if (btn) btn.textContent = "🎮 プレイグラウンドで遊ぶ";
-  }
-}
-
-// ページを開いたときに ?c=〇〇 がついていたら自動で読み込む
-window.addEventListener("DOMContentLoaded", () => {
-  const params = new URLSearchParams(window.location.search);
-  const sharedCode = params.get("c");
-
-  if (sharedCode) {
-    try {
-      const decodedCode = decodeURIComponent(atob(sharedCode));
-      document.getElementById("codeEditor").value = decodedCode;
-      togglePlayMode();
-    } catch (e) {
-      console.error("共有リンクの読み込みに失敗しちゃった", e);
+    function createShareUrl(codeText) {
+      const encoded = btoa(encodeURIComponent(codeText));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encoded}`;
+      return shareUrl;
     }
-  }
-});
 
+    async function shareCode() {
+      const codeText = document.getElementById("codeEditor").value;
+      
+      if (!codeText.trim()) {
+        alert("まずはコードを書いてみてね！🧸");
+        return;
+      }
 
-<!-- 📚 サンプル選択モーダル -->
-<div id="sampleModal" class="modal-overlay" onclick="closeModalOnBg(event, 'sampleModal')">
-  <div class="cocoa-card">
-    <h2 style="margin-bottom: 12px; color: var(--light-wood);">📚 cocoa+ サンプル集</h2>
-    <p style="margin-bottom: 18px; color: var(--text-main);">ボタンを押すとコードが読み込まれてすぐ動くよ〜！🧸</p>
-    <div style="display: flex; flex-direction: column; gap: 10px;">
-      <button class="file-btn" style="padding: 12px; font-size: 1rem; text-align: left;" onclick="loadSample('hello')">
-        ☕ はじめての cocoa+（あいさつ）
-      </button>
-    </div>
-    <div style="text-align: right; margin-top: 20px;">
-      <button class="run-btn" onclick="closeModal('sampleModal')">とじる</button>
-    </div>
-  </div>
-</div>
+      const shareUrl = createShareUrl(codeText);
 
-const samples = {
-  hello: 'big "「cocoa+」の世界へようこそ！"\nsay "中高生の英語だけで書ける優しい言語だよ☕"'
-};
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("🎁🔗 cocoa gift のリンクを作ったよ！\nクリップボードにコピーしたから、家族や友人などに送って遊んでもらおう〜🧸✨");
+      } catch (err) {
+        prompt("🎁🔗 このリンクをコピーして友達に送ってね！", shareUrl);
+      }
+    }
 
-function openModal(id) {
-  document.getElementById(id).style.display = "flex";
-}
+    let isPlayMode = false;
 
-function closeModal(id) {
-  document.getElementById(id).style.display = "none";
-}
+    function togglePlayMode() {
+      isPlayMode = !isPlayMode;
+      const btn = document.getElementById("playModeBtn");
 
-function closeModalOnBg(event, id) {
-  if (event.target.id === id) {
-    closeModal(id);
-  }
-}
+      if (isPlayMode) {
+        document.body.classList.add("play-mode");
+        if (btn) btn.textContent = "💻 コードを見る・✏️ 編集する";
+      } else {
+        document.body.classList.remove("play-mode");
+        if (btn) btn.textContent = "🎮 プレイグラウンドで遊ぶ";
+      }
+    }
 
-function loadSample(key) {
-  document.getElementById("codeEditor").value = samples[key];
-  closeModal("sampleModal");
-  runCode();
-}
+    function openModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    function closeModalOnBg(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    function loadSample(key) {
+      document.getElementById("codeEditor").value = samples[key];
+      closeModal("sampleModal");
+      runCode();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const sharedCode = params.get("c");
+
+      if (sharedCode) {
+        try {
+          const decodedCode = decodeURIComponent(atob(sharedCode));
+          document.getElementById("codeEditor").value = decodedCode;
+          togglePlayMode();
+        } catch (e) {
+          console.error("共有リンクの読み込みに失敗しちゃった", e);
+        }
+      }
+    });
   </script>
 </body>
 </html>
