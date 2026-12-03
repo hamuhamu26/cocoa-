@@ -260,6 +260,7 @@
           <button class="file-btn" onclick="document.getElementById('fileInput').click()">📂 開く</button>
           <button class="file-btn" onclick="shareCode()">🎁🔗 cocoa gift</button>
           <button class="file-btn" onclick="openModal('sampleModal')">📚 サンプル</button>
+          <button id="playModeBtn" class="file-btn" onclick="togglePlayMode()">プレイグラウンド🎮</button>
 
           <input type="file" id="fileInput" accept=".cocoa,.txt" style="display: none;" onchange="openFile(event)">
         </div>
@@ -429,46 +430,36 @@
       event.target.value = "";
     }
 
+           // 🎁 共有URLを作る関数（1つに統一！）
     function createShareUrl(codeText) {
       const encoded = btoa(encodeURIComponent(codeText));
-      const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encoded}`;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encoded}&mode=play`;
       return shareUrl;
     }
 
-    async function shareCode() {
-      const codeText = document.getElementById("codeEditor").value;
-      
-      if (!codeText.trim()) {
-        alert("まずはコードを書いてみてね！🧸");
-        return;
+    // 🔗 ページを開いたときにURLからコードとモードを読み込む
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      // ?c=... でも ?code=... でも両方読み込めるようにしたよ！
+      const codeParam = params.get("c") || params.get("code");
+      const modeParam = params.get("mode");
+
+      if (codeParam) {
+        try {
+          document.getElementById("codeEditor").value = decodeURIComponent(atob(codeParam));
+          runCode(); // 開いたらすぐ実行！
+        } catch (e) {
+          console.error(e);
+        }
       }
 
-      const shareUrl = createShareUrl(codeText);
-
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        alert("🎁🔗 cocoa gift のリンクを作ったよ！\nクリップボードにコピーしたから、家族や友人などに送って遊んでもらおう〜🧸✨");
-      } catch (err) {
-        prompt("🎁🔗 このリンクをコピーして友達に送ってね！", shareUrl);
+      // mode=play で開かれたら、最初から「文字表示のみモード」にする！
+      if (modeParam === "play" && !isPlayMode) {
+        togglePlayMode();
       }
-    }
+    });
 
-    let isPlayMode = false;
-
-    function togglePlayMode() {
-      isPlayMode = !isPlayMode;
-      const btn = document.getElementById("playModeBtn");
-
-      if (isPlayMode) {
-        document.body.classList.add("play-mode");
-        if (btn) btn.textContent = "💻 コードを見る・✏️ 編集する";
-      } else {
-        document.body.classList.remove("play-mode");
-        if (btn) btn.textContent = "🎮 プレイグラウンドで遊ぶ";
-      }
-    }
-
-    function openModal(id) {
+        function openModal(id) {
       document.getElementById(id).style.display = "flex";
     }
 
@@ -487,21 +478,6 @@
       closeModal("sampleModal");
       runCode();
     }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      const sharedCode = params.get("c");
-
-      if (sharedCode) {
-        try {
-          const decodedCode = decodeURIComponent(atob(sharedCode));
-          document.getElementById("codeEditor").value = decodedCode;
-          togglePlayMode();
-        } catch (e) {
-          console.error("共有リンクの読み込みに失敗しちゃった", e);
-        }
-      }
-    });
   </script>
 </body>
 </html>
