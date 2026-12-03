@@ -431,10 +431,11 @@
     }
 
           // 🎁 共有URLを作る関数
+       // 🎁 ローカルでもGitHub Pagesでも確実にURLを作る関数！
     function createShareUrl(codeText) {
       const encoded = btoa(encodeURIComponent(codeText));
-      const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encoded}&mode=play`;
-      return shareUrl;
+      const baseUrl = window.location.href.split("?")[0];
+      return `${baseUrl}?c=${encoded}&mode=play`;
     }
 
     // 🎁 cocoa gift ボタンが押されたときの処理（これが抜けてたよ！）
