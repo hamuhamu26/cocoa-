@@ -430,36 +430,70 @@
       event.target.value = "";
     }
 
-           // 🎁 共有URLを作る関数（1つに統一！）
+          // 🎁 共有URLを作る関数
     function createShareUrl(codeText) {
       const encoded = btoa(encodeURIComponent(codeText));
       const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encoded}&mode=play`;
       return shareUrl;
     }
 
+    // 🎁 cocoa gift ボタンが押されたときの処理（これが抜けてたよ！）
+    async function shareCode() {
+      const codeText = document.getElementById("codeEditor").value;
+      
+      if (!codeText.trim()) {
+        alert("まずはコードを書いてみてね！🧸");
+        return;
+      }
+
+      const shareUrl = createShareUrl(codeText);
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("🎁🔗 cocoa gift のリンクを作ったよ！\nクリップボードにコピーしたから、家族や友人などに送って遊んでもらおう〜🧸✨");
+      } catch (err) {
+        // ローカル環境などで自動コピーできないときは画面に表示する
+        prompt("🎁🔗 このリンクをコピーして友達に送ってね！", shareUrl);
+      }
+    }
+
+    // 🎮 プレイグラウンド（文字表示のみモード）の切り替え処理（これも抜けてたよ！）
+    let isPlayMode = false;
+
+    function togglePlayMode() {
+      isPlayMode = !isPlayMode;
+      const btn = document.getElementById("playModeBtn");
+
+      if (isPlayMode) {
+        document.body.classList.add("play-mode");
+        if (btn) btn.textContent = "💻 コードを見る・✏️ 編集する";
+      } else {
+        document.body.classList.remove("play-mode");
+        if (btn) btn.textContent = "🎮 プレイグラウンド";
+      }
+    }
+
     // 🔗 ページを開いたときにURLからコードとモードを読み込む
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
-      // ?c=... でも ?code=... でも両方読み込めるようにしたよ！
       const codeParam = params.get("c") || params.get("code");
       const modeParam = params.get("mode");
 
       if (codeParam) {
         try {
           document.getElementById("codeEditor").value = decodeURIComponent(atob(codeParam));
-          runCode(); // 開いたらすぐ実行！
+          if (typeof runCode === "function") runCode();
         } catch (e) {
           console.error(e);
         }
       }
 
-      // mode=play で開かれたら、最初から「文字表示のみモード」にする！
       if (modeParam === "play" && !isPlayMode) {
         togglePlayMode();
       }
     });
 
-        function openModal(id) {
+    function openModal(id) {
       document.getElementById(id).style.display = "flex";
     }
 
@@ -476,7 +510,7 @@
     function loadSample(key) {
       document.getElementById("codeEditor").value = samples[key];
       closeModal("sampleModal");
-      runCode();
+      if (typeof runCode === "function") runCode();
     }
   </script>
 </body>
