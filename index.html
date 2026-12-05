@@ -311,15 +311,30 @@
       },
     };
     
-    const keywords = ["say", "ask", "big", "result", "math"];
+    const keywords = ["say","print", "title", "ask", "big", "result", "math", "line"];
     const codeEditor = document.getElementById("codeEditor");
     const suggestionsBar = document.getElementById("suggestionsBar");
     const outputBox = document.getElementById("outputBox");
 
     // サンプルデータ
-    const samples = {
-      hello: 'big "「cocoa+」の世界へようこそ！"\nsay "中高生の英語だけで書ける優しい言語だよ☕"'
+       const samples = {
+      hello: `title ☕ はじめての cocoa+\nsay 中高生の英語だけで書ける優しい言語だよ！\nline\nprint "" なしでもそのまま動くよ✨`,
+      
+      gift: `title 🎁 〇〇ちゃんへプレゼント！\nsay いつも仲良くしてくれてありがとう✨\nline\nsay これからも一緒に楽しもうね〜！☕`,
+      
+      profile: `title 📛 わたしの自己紹介カード\nsay なまえ：〇〇\nsay 好きなこと：プログラミング・音楽🎵\nsay 一言：気軽に話しかけてね〜！`,
+      
+      omikuji: `title 🔮 今日の運勢おみくじ\nsay ドキドキ…今日のあなたの運勢は…\nline\nresult 大吉！！ラッキーアイテムはココア☕`,
+      
+      quiz: `title ❓ みんなに出題！ミニクイズ\nask 問題：〇〇の好きな食べ物は何でしょう？\nline\nsay 答えは下の行にあるよ👇\nresult カスタードプリン🍮（当たったかな？）`,
+      
+      story: `title 📖 10秒ミニストーリー\nsay 寒い冬の日のこと。\nsay 〇〇はあたたかいココアを一口飲んだ。\nline\nresult 心までポカポカになった！☕✨`,
+      
+      math: `title 🧮 お買い物計算チャレンジ！\nsay 120円のプリンを3個買って、50円引きクーポンを使うと…？\nmath 120 * 3 - 50\nresult 310円でした〜！🍮`,
+      
+      cheer: `title 📣 応援メッセージ！\nsay 毎日おつかれさま！\nline\nresult 〇〇なら絶対にうまくいくよ！ファイト〜！🔥`
     };
+
 
     // 文字が打たれるたびにサジェストを更新
     codeEditor.addEventListener("input", updateSuggestions);
@@ -353,38 +368,58 @@
       }
     }
 
+    function stripQuotes(str){
+      const s = str.trim();
+      if ((s.startsWith('"') && s.startsWith('"') || (s.startsWith("'") && s.endsWith("'")))){
+        return s.slice(1, -1);
+      }
+      return s;
+    }
+      function stripQuotes(str) {
+      const s = str.trim();
+      if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+        return s.slice(1, -1);
+      }
+      return s;
+    }
+
     function translate(text) {
       let result = "";
       const lines = text.split("\n");
 
       for (const line of lines) {
-        const trimmed = line.trim();
+        // ★スマホ最適化：大文字始まり（Say→say）と全角スペースを自動変換（1つのループにまとめたよ！）
+        const trimmed = line.trim()
+          .replace(/^([a-zA-Z]+)[\s　]+/, (_, cmd) => cmd.toLowerCase() + " ");
 
-        if (trimmed.startsWith("say ")) {
-          const dropped = trimmed.slice(4);
-          const cleaned = dropped.replaceAll('"', "");
+        if (trimmed.toLowerCase() === "line") {
+          result += "━━━━━━━━━━━━━━━━\n";
+        }
+        else if (trimmed.startsWith("say ") || trimmed.startsWith("print ")) {
+          const spaceIndex = trimmed.indexOf(" ");
+          const cleaned = stripQuotes(trimmed.slice(spaceIndex + 1));
           result += cleaned + "\n";
         }
+        else if (trimmed.startsWith("title ")) {
+          const cleaned = stripQuotes(trimmed.slice(6));
+          result += `══ ✨ ${cleaned} ✨ ══\n`;
+        }
         else if (trimmed.startsWith("ask ")) {
-          const dropped = trimmed.slice(4);
-          const cleaned = dropped.replaceAll('"', "");
-          result += "?" + cleaned + "\n";
+          const cleaned = stripQuotes(trimmed.slice(4));
+          result += "? " + cleaned + "\n";
         }
         else if (trimmed.startsWith("big ")) {
-          const dropped = trimmed.slice(4);
-          const cleaned = dropped.replaceAll('"', "");
+          const cleaned = stripQuotes(trimmed.slice(4));
           result += "【 " + cleaned + " 】\n";
         }
         else if (trimmed.startsWith("result ")) {
-          const dropped = trimmed.slice(7);
-          const cleaned = dropped.replaceAll('"', "");
+          const cleaned = stripQuotes(trimmed.slice(7));
           result += "🏆 結果: " + cleaned + "\n";
         }
         else if (trimmed.includes(" ") && commands[trimmed.split(" ")[0]]) {
           const spaceIndex = trimmed.indexOf(" ");
           const word = trimmed.slice(0, spaceIndex);
-          const dropped = trimmed.slice(spaceIndex + 1);
-          const cleaned = dropped.replaceAll('"', "");
+          const cleaned = stripQuotes(trimmed.slice(spaceIndex + 1));
           result += commands[word].run(cleaned) + "\n";
         }
         else if (trimmed !== "") {
@@ -393,6 +428,7 @@
       }
       return result;
     }
+
 
     function runCode() {
       outputBox.textContent = translate(codeEditor.value);
